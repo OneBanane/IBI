@@ -1,1 +1,53 @@
 version: "3"
+
+services:
+  elasticsearch:
+    image: elasticsearch:9.2.1
+    container_name: IBI-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+
+  kibana:
+    image: kibana:9.2.1
+    container_name: IBI-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+
+  logstash:
+    image: logstash:9.2.1
+    container_name: IBI-logstash
+    volumes:
+      - ./config/logstash/pipeline:/usr/share/logstash/pipeline
+    ports:
+      - "5044:5044"
+    depends_on:
+      - elasticsearch
+
+  filebeat:
+    image: elastic/filebeat:9.1.7
+    container_name: IBI-filebeat
+    user: root
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./config/filebeat/config.yaml:/usr/share/filebeat/filebeat.yml:ro
+    depends_on:
+      - logstash
+
+  backend:
+    image: ibi-backend:0.1.1
+    container_name: IBI-backend
+    environment:
+      - CONFIG_PATH=/app/config
+
+volumes:
+  esdata:

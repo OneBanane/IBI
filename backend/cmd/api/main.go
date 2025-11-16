@@ -1,6 +1,8 @@
 package main
 
 import (
+	"time"
+
 	"github.com/OneBanane/IBI/backend/internal/config"
 	"github.com/OneBanane/IBI/backend/internal/logging"
 
@@ -19,5 +21,9 @@ func main() {
 
 	// TODO: запустить сервер
 	for {
+		log.Info(
+			"One more message...",
+		)
+		time.Sleep(5 * time.Second)
 	}
 }

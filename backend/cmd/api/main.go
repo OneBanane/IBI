@@ -10,10 +10,13 @@ import (
 )
 
 func main() {
+	// Config upload
 	cfg := config.MustLoad()
 
+	// Setup logger
 	log := logging.SetupNewLogger(cfg.Env)
 
+	// Test message
 	log.Info(
 		"starting app",
 		slog.String("env", cfg.Env),
